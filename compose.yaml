@@ -1,0 +1,20 @@
+# 開発用。Node はホストに入れず、このコンテナの中で npm・Vite・Vitest を動かす。
+# 使い方:
+#   docker compose run --rm node npm install
+#   docker compose run --rm node npm test
+#   docker compose run --rm --service-ports node npm run dev -- --host 0.0.0.0
+services:
+  node:
+    image: node:22
+    # ホストの uz（uid 1000）とイメージの node ユーザー（uid 1000）を合わせ、作ったファイルの持ち主をそろえる
+    user: "1000:1000"
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - node-home:/home/node # npm のキャッシュを残す
+    ports:
+      - "5173:5173" # vite dev
+      - "4173:4173" # vite preview
+
+volumes:
+  node-home:

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+test-images/
+spike/
+*.log
+.DS_Store
