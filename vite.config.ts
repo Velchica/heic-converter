@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import license from 'rollup-plugin-license';
 
@@ -24,17 +25,28 @@ const collectLicenses = () =>
     },
   }) as Plugin;
 
-// 同梱しているが npm パッケージではないもの
+// 同梱しているが npm パッケージではないもの。
+// libheif 本体のライセンスファイルには、LGPL-3.0 が参照する GPL-3.0 の全文も含まれる。
+const LIBHEIF_LICENSE = readFileSync(new URL('./node_modules/libheif-js/libheif-wasm/LICENSE', import.meta.url), 'utf8');
 const EXTRA = `----------------------------------------------------------------------
+libheif (bundled in libheif-js as WebAssembly)
+License: LGPL-3.0
+https://github.com/strukturag/libheif
+
+${LIBHEIF_LICENSE}
+----------------------------------------------------------------------
+libde265 (HEVC decoder, bundled in libheif-js as WebAssembly)
+License: LGPL-3.0 (see the license text above)
+https://github.com/strukturag/libde265
+
+----------------------------------------------------------------------
 DisplayP3Compat-v4.icc (Compact-ICC-Profiles)
 License: CC0-1.0
 https://github.com/saucecontrol/Compact-ICC-Profiles
-
-----------------------------------------------------------------------
-libde265 (HEVC decoder, bundled in libheif-js)
-License: LGPL-3.0
-https://github.com/strukturag/libde265
 `;
+
+// vite preview でも本番（Cloudflare Pages の _headers）と同じ CSP を付ける
+const PROD_CSP = /Content-Security-Policy:\s*(.+)/.exec(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8'))![1].trim();
 
 function emitLicenses(): Plugin {
   return {
@@ -61,6 +73,8 @@ function emitLicenses(): Plugin {
 export default defineConfig({
   build: {
     target: 'es2022',
+    // 小さなファイル（ICC プロファイルなど）も data: URL にせず別ファイルにする（CSP の connect-src 'self' で取得するため）
+    assetsInlineLimit: 0,
   },
   worker: {
     format: 'es',
@@ -68,7 +82,7 @@ export default defineConfig({
   },
   plugins: [collectLicenses(), emitLicenses()],
   server: { host: '0.0.0.0', port: 5173 },
-  preview: { host: '0.0.0.0', port: 4173 },
+  preview: { host: '0.0.0.0', port: 4173, headers: { 'Content-Security-Policy': PROD_CSP } },
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',

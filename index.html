@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="iPhone の写真（HEIC）などを、ブラウザの中だけで JPG / PNG に変換します。画像は外部に送信されません。" />
+    <title>HEIC 変換</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <h1>HEIC 変換</h1>
+        <p>iPhone の写真（HEIC）などを JPG / PNG に変換します。</p>
+        <p class="privacy">🔒 画像はこの PC の中だけで処理され、外部には送信されません。</p>
+      </header>
+
+      <section class="drop-zone" id="drop-zone" aria-label="画像の追加">
+        <p>
+          ここに画像をドロップ　または
+          <label class="button primary file-button">
+            ファイルを選択
+            <input
+              id="file-input"
+              type="file"
+              multiple
+              accept=".heic,.heif,.jpg,.jpeg,.png,.webp,image/heic,image/heif,image/jpeg,image/png,image/webp"
+            />
+          </label>
+        </p>
+        <p class="hint">HEIC・HEIF・JPG・PNG・WebP ／ 100 枚・1 ファイル 50 MB まで</p>
+      </section>
+
+      <section class="panel settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">変換の設定</h2>
+        <fieldset id="settings-fields">
+          <div class="row">
+            <span class="label" id="format-label">出力形式</span>
+            <div class="choices" role="radiogroup" aria-labelledby="format-label">
+              <label><input type="radio" name="format" value="jpeg" /> JPG</label>
+              <label><input type="radio" name="format" value="png" /> PNG</label>
+            </div>
+          </div>
+          <div class="row">
+            <label class="label" for="quality-range">画質</label>
+            <div class="quality">
+              <input id="quality-range" type="range" min="1" max="100" step="1" aria-label="画質（スライダー）" />
+              <input id="quality-number" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="画質（数値）" />
+            </div>
+          </div>
+          <div class="row">
+            <span class="label" id="exif-label">EXIF</span>
+            <div class="exif">
+              <div class="choices" role="radiogroup" aria-labelledby="exif-label">
+                <label><input type="radio" name="exif-mode" value="keep-all" /> すべて残す</label>
+                <label><input type="radio" name="exif-mode" value="custom" /> 個別に選ぶ</label>
+                <label><input type="radio" name="exif-mode" value="remove-all" /> すべて削除</label>
+              </div>
+              <table class="categories" id="exif-categories" hidden>
+                <tbody></tbody>
+              </table>
+              <p class="note">※ 画像の向きは自動で正しく直します。</p>
+            </div>
+          </div>
+          <p class="note warn" id="png-exif-note" hidden>PNG の EXIF は、対応していないソフトでは表示されません。</p>
+          <p class="note" id="jpeg-note" hidden>JPG を JPG に変換すると再圧縮になり、画質が少し下がることがあります。</p>
+          <div class="row end">
+            <button type="button" class="button" id="reset-settings">初期設定に戻す</button>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="panel actions" aria-label="操作">
+        <div class="action-row">
+          <button type="button" class="button primary" id="convert">変換する</button>
+          <span class="progress" id="progress" aria-live="polite"></span>
+          <span class="spacer"></span>
+          <button type="button" class="button" id="save-zip">ZIP でまとめて保存</button>
+          <button type="button" class="button" id="clear-all">すべてクリア</button>
+        </div>
+        <p class="notice" id="notice" role="status" hidden></p>
+        <div class="outdated" id="outdated" hidden>
+          <span id="outdated-text"></span>
+          <button type="button" class="button" id="reconvert">新しい設定で変換し直す</button>
+        </div>
+      </section>
+
+      <section class="panel list" aria-label="ファイル一覧">
+        <table class="files">
+          <thead>
+            <tr>
+              <th scope="col">ファイル名</th>
+              <th scope="col" class="num">元のサイズ</th>
+              <th scope="col">状態</th>
+              <th scope="col" class="num">変換後</th>
+              <th scope="col"><span class="visually-hidden">操作</span></th>
+            </tr>
+          </thead>
+          <tbody id="file-rows"></tbody>
+        </table>
+        <p class="empty" id="empty">まだファイルがありません。</p>
+      </section>
+
+      <footer class="footer">
+        <p>変換結果はこのページの中にだけあります。ページを閉じたり再読み込みしたりすると消えます。</p>
+        <button type="button" class="link" id="open-licenses">使用ライブラリとライセンス</button>
+      </footer>
+    </main>
+
+    <dialog id="licenses" aria-labelledby="licenses-title">
+      <h2 id="licenses-title">使用ライブラリとライセンス</h2>
+      <table class="license-table">
+        <thead>
+          <tr><th scope="col">名前</th><th scope="col">ライセンス</th><th scope="col">配布元</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>libheif-js</td><td>LGPL-3.0</td><td><a href="https://github.com/catdad-experiments/libheif-js" rel="noopener noreferrer" target="_blank">GitHub</a></td></tr>
+          <tr><td>libheif</td><td>LGPL-3.0</td><td><a href="https://github.com/strukturag/libheif" rel="noopener noreferrer" target="_blank">GitHub</a></td></tr>
+          <tr><td>libde265（HEVC デコーダー）</td><td>LGPL-3.0</td><td><a href="https://github.com/strukturag/libde265" rel="noopener noreferrer" target="_blank">GitHub</a></td></tr>
+          <tr><td>client-zip</td><td>MIT</td><td><a href="https://github.com/Touffy/client-zip" rel="noopener noreferrer" target="_blank">GitHub</a></td></tr>
+          <tr><td>DisplayP3Compat-v4.icc（Compact-ICC-Profiles）</td><td>CC0-1.0</td><td><a href="https://github.com/saucecontrol/Compact-ICC-Profiles" rel="noopener noreferrer" target="_blank">GitHub</a></td></tr>
+        </tbody>
+      </table>
+      <p>
+        ライセンスの全文: <a href="/third-party-licenses.txt" target="_blank">third-party-licenses.txt</a>
+        <span id="source-line"><br />このサイトのソースコード: <a href="https://github.com/" id="source-link" rel="noopener noreferrer" target="_blank">GitHub</a></span>
+      </p>
+      <div class="row end"><button class="button" type="button" id="close-licenses">閉じる</button></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

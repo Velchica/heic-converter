@@ -1,0 +1,493 @@
+/* 設計書 6.3: OS 標準のフォント、CSS 変数、prefers-color-scheme でダークモード */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --text: #1d2330;
+  --muted: #5d6676;
+  --border: #d9dde5;
+  --accent: #2f6fde;
+  --accent-text: #ffffff;
+  --accent-soft: #e6eefc;
+  --ok: #1f7a3f;
+  --ok-soft: #e3f4e8;
+  --err: #b42318;
+  --err-soft: #fde8e6;
+  --gray: #6b7280;
+  --gray-soft: #eceef2;
+  --warn: #8a5a00;
+  --radius: 10px;
+  --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c;
+    --panel: #1c2027;
+    --text: #e6e9ef;
+    --muted: #a3abb9;
+    --border: #343a45;
+    --accent: #6d9cf0;
+    --accent-text: #0d1320;
+    --accent-soft: #22314d;
+    --ok: #6fd08f;
+    --ok-soft: #1c3526;
+    --err: #ff8a80;
+    --err-soft: #3d1f1d;
+    --gray: #a0a7b4;
+    --gray-soft: #2a2f38;
+    --warn: #f0c060;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif;
+  line-height: 1.6;
+}
+
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+  display: grid;
+  gap: 20px;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.intro p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+
+.intro .privacy {
+  color: var(--text);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+/* ドロップ領域 */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 32px 20px;
+  text-align: center;
+  background: var(--panel);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.drop-zone.dragging {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drop-zone p {
+  margin: 4px 0;
+}
+
+.drop-zone .hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.file-button {
+  position: relative;
+  margin-left: 8px;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+.file-button:focus-within {
+  box-shadow: var(--focus);
+}
+
+/* ボタン */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button:focus-visible,
+.link:focus-visible,
+input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button.small {
+  padding: 2px 10px;
+  font-size: 0.9rem;
+}
+
+.button.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.link {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* 設定 */
+fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.row.end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.label {
+  font-weight: 600;
+  padding-top: 2px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.choices label,
+.categories label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.quality {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.quality input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.quality input[type='number'] {
+  width: 5em;
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+
+.categories {
+  margin: 10px 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  border-collapse: separate;
+  padding: 6px 12px;
+}
+
+.categories th {
+  text-align: left;
+  font-weight: normal;
+  padding: 4px 24px 4px 0;
+}
+
+.categories td {
+  display: flex;
+  gap: 18px;
+  padding: 4px 0;
+}
+
+.note {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.note.warn {
+  color: var(--warn);
+}
+
+/* 操作欄 */
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.progress {
+  color: var(--muted);
+}
+
+.notice {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--gray-soft);
+}
+
+.outdated {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 一覧 */
+.files {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.files th,
+.files td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.files th {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.files th:nth-child(1) {
+  width: 34%;
+}
+
+.files th:nth-child(2),
+.files th:nth-child(4) {
+  width: 13%;
+}
+
+.files th:nth-child(5) {
+  width: 120px;
+}
+
+.files .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.files .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files .ops {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge.pending {
+  background: var(--gray-soft);
+  color: var(--text);
+}
+
+.badge.converting {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.badge.done {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge.error {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.badge.rejected {
+  background: var(--gray-soft);
+  color: var(--gray);
+}
+
+.reason,
+.warning {
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+.reason {
+  color: var(--err);
+}
+
+.status-rejected .reason {
+  color: var(--gray);
+}
+
+.warning {
+  color: var(--warn);
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  margin: 16px 0 4px;
+}
+
+.footer {
+  color: var(--muted);
+  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.footer p {
+  margin: 0;
+}
+
+dialog {
+  max-width: 640px;
+  width: calc(100% - 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  padding: 20px 24px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.license-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+
+.license-table th,
+.license-table td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+a {
+  color: var(--accent);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .files th:nth-child(2),
+  .files td:nth-child(2) {
+    display: none;
+  }
+}
