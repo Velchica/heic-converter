@@ -13,10 +13,29 @@ export function saveBlob(blob: Blob, name: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-/** heic-converter_YYYYMMDD-HHmmss.zip（PC の現地時刻） */
-export function zipFileName(d = new Date()): string {
+/** heic-converter_YYYYMMDD-HHmmss.zip（PC の現地時刻）。分けたときは _1・_2… を付ける */
+export function zipFileName(d = new Date(), part?: number): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  return `heic-converter_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.zip`;
+  const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  return `heic-converter_${stamp}${part ? `_${part}` : ''}.zip`;
+}
+
+/** 並び順を保ったまま、合計サイズが max 以下になるように分ける（1 つで max を超えるファイルは単独にする） */
+export function splitBySize<T extends { blob: { size: number } }>(files: T[], max: number): T[][] {
+  const parts: T[][] = [];
+  let cur: T[] = [];
+  let size = 0;
+  for (const f of files) {
+    if (cur.length > 0 && size + f.blob.size > max) {
+      parts.push(cur);
+      cur = [];
+      size = 0;
+    }
+    cur.push(f);
+    size += f.blob.size;
+  }
+  if (cur.length > 0) parts.push(cur);
+  return parts;
 }
 
 let worker: Worker | null = null;

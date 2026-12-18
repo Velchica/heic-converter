@@ -32,6 +32,12 @@ export const STATUS: Record<ItemStatus, string> = {
 
 export const overflowNotice = (n: number) => `一度に扱えるのは ${MAX_FILES} 枚までです。${n} 件は追加しませんでした。`;
 export const ZIP_FAILED = 'ZIP を作れませんでした。枚数を減らして試すか、1 枚ずつ保存してください。';
+export const zipFailedNotice = (saved: number, total: number) =>
+  saved === 0
+    ? ZIP_FAILED
+    : `ZIP を ${total} つに分けて保存しようとしましたが、${saved + 1} つ目以降を作れませんでした（${saved} つ目までは保存済み）。メモリが足りない可能性があります。残りは 1 枚ずつ保存してください。`;
+export const zipSplitNotice = (n: number) =>
+  `変換結果が大きいため、ZIP を ${n} つに分けて保存しました（1 つあたり 500 MB まで）。ブラウザが複数のダウンロードの許可を求めた場合は、許可してください。`;
 export const ZIPPING = 'ZIP を作成中…';
 
 export function progressText(total: number, finished: number, failed: number): string {

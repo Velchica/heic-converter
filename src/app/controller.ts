@@ -1,5 +1,6 @@
 // 画面の操作と、一覧・設定・変換をつなぐ（設計書 4.1・4.9・4.11）
-import { makeZip, saveBlob, zipFileName } from './download';
+import { makeZip, saveBlob, splitBySize, zipFileName } from './download';
+import { ZIP_PART_MAX_BYTES } from './limits';
 import { intake, type IntakeInput } from './intake';
 import { assignOutputNames } from './naming';
 import { Scheduler, type WorkerLike } from './scheduler';
@@ -153,9 +154,19 @@ export class Controller {
     this.store.zipping = true;
     this.store.setNotice(null);
     try {
-      const zip = await makeZip(files);
-      if (zip) saveBlob(zip, zipFileName());
-      else this.store.setNotice({ kind: 'zip-failed' });
+      // 大きすぎる ZIP は作れないブラウザがあるため、合計サイズで分ける
+      const parts = splitBySize(files, ZIP_PART_MAX_BYTES);
+      const now = new Date();
+      for (let i = 0; i < parts.length; i++) {
+        let zip = await makeZip(parts[i]);
+        if (!zip) {
+          this.store.setNotice({ kind: 'zip-failed', saved: i, total: parts.length });
+          return;
+        }
+        saveBlob(zip, zipFileName(now, parts.length > 1 ? i + 1 : undefined));
+        zip = null; // 次の ZIP を作る前に参照を手放す
+      }
+      if (parts.length > 1) this.store.setNotice({ kind: 'zip-split', count: parts.length });
     } finally {
       this.store.zipping = false;
       this.store.notify();

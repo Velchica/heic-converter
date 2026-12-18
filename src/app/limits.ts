@@ -14,3 +14,8 @@ export const JOB_TIMEOUT_MS = 120_000;
 export const RECYCLE_AFTER_HEIF_PIXELS = 20_000_000;
 /** HEIF をこの枚数処理するごとに Worker を作り直す */
 export const RECYCLE_AFTER_HEIF_COUNT = 20;
+/**
+ * 1 つの ZIP に入れる合計サイズの上限。超える分は別の ZIP に分ける。
+ * 技術検証で、約 1.2 GB の ZIP を 1 つの Blob にまとめると失敗するブラウザがあったため（シークレットウィンドウ相当の環境）
+ */
+export const ZIP_PART_MAX_BYTES = 500 * 1024 * 1024;

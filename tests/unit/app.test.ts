@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { splitBySize, zipFileName } from '../../src/app/download';
 import { intake, type IntakeInput } from '../../src/app/intake';
 import { MAX_FILES, MAX_FILE_SIZE } from '../../src/app/limits';
 import { assignOutputNames } from '../../src/app/naming';
@@ -48,6 +49,21 @@ describe('assignOutputNames', () => {
     expect(n).toBe('がき.jpg');
     expect(n.normalize('NFC')).toBe(n);
     expect(names([[nfd, 'jpg'], ['がき.HEIC', 'jpg']])[1]).toBe('がき (1).jpg');
+  });
+});
+
+describe('ZIP の分割とファイル名', () => {
+  const f = (size: number) => ({ blob: { size } });
+  it('合計サイズが上限以下になるように、順番を保って分ける', () => {
+    const parts = splitBySize([f(300), f(150), f(100), f(600), f(50)], 500);
+    expect(parts.map((p) => p.map((x) => x.blob.size))).toEqual([[300, 150], [100], [600], [50]]);
+    expect(splitBySize([], 500)).toEqual([]);
+    expect(splitBySize([f(1), f(2)], 500)).toHaveLength(1);
+  });
+  it('ZIP 名は作成時の現地時刻。分けたときは番号を付ける', () => {
+    const d = new Date(2026, 11, 18, 9, 5, 7);
+    expect(zipFileName(d)).toBe('heic-converter_20261218-090507.zip');
+    expect(zipFileName(d, 2)).toBe('heic-converter_20261218-090507_2.zip');
   });
 });
 

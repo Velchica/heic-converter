@@ -27,7 +27,11 @@ export interface RunState {
   failed: number;
 }
 
-export type Notice = { kind: 'overflow'; count: number } | { kind: 'zip-failed' } | null;
+export type Notice =
+  | { kind: 'overflow'; count: number }
+  | { kind: 'zip-failed'; saved: number; total: number }
+  | { kind: 'zip-split'; count: number }
+  | null;
 
 export class Store {
   items: FileItem[] = [];
